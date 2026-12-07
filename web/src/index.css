@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/* BodimHub design tokens — mirrors the Figma "BodimHub Colors" collection */
+@theme {
+  --color-iris-50: #f0efff;
+  --color-iris-100: #e1deff;
+  --color-iris-300: #a9a2ff;
+  --color-iris-500: #6a5cff;
+  --color-iris-600: #5246e8;
+  --color-iris-700: #3f33c4;
+  --color-iris-900: #1d1757;
+
+  --color-coral-100: #ffe6dc;
+  --color-coral-400: #ff8a65;
+  --color-coral-500: #ff6b45;
+  --color-coral-600: #ec5530;
+
+  --color-mint-50: #e3f7ef;
+  --color-mint-600: #12a877;
+
+  --color-sand: #faf7f2;
+  --color-sand-200: #f3eee6;
+  --color-line: #ece6dc;
+
+  --color-ink-900: #1b1830;
+  --color-ink-600: #5e5a72;
+  --color-ink-400: #8f8ba3;
+
+  --color-star: #ffb020;
+  --color-danger: #e5484d;
+  --color-girls: #d6409f;
+  --color-boys: #3e7bfa;
+
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 2px 8px rgb(27 24 48 / 0.06);
+  --shadow-float: 0 16px 40px -8px rgb(27 24 48 / 0.14);
+}
+
+@layer base {
+  body { @apply bg-sand text-ink-900 font-sans antialiased; }
+  h1, h2, h3 { @apply font-bold tracking-tight; }
+}
+
+/* Leaflet price pins */
+.leaflet-div-icon { background: transparent; border: none; }
+.price-pin {
+  @apply inline-block whitespace-nowrap rounded-full bg-iris-900 px-2.5 py-1 text-xs font-semibold text-white shadow-card ring-2 ring-white;
+  transform: translate(-50%, -50%);
+}
+.price-pin.active { @apply bg-coral-500 scale-110; }
+.uni-pin { @apply inline-grid size-9 place-items-center rounded-full bg-iris-600 text-white shadow-float ring-[3px] ring-white; transform: translate(-50%, -50%); }
+.leaflet-popup-content { margin: 0; }
+.leaflet-popup-content-wrapper { padding: 0; overflow: hidden; border-radius: 20px; }
+.leaflet-container { font-family: inherit; }
