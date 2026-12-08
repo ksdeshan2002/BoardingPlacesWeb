@@ -13,6 +13,8 @@ import PostListing from './pages/PostListing'
 import { OwnerDashboard, OwnerEnquiries, OwnerLayout, OwnerListings, OwnerReviews, OwnerSettings, OwnerVerification } from './pages/Owner'
 import { Account, Saved } from './pages/Student'
 import { NotFound, Safety, StyleGuide } from './pages/Misc'
+import { AuthProvider } from './lib/auth'
+import RequireAuth from './components/RequireAuth'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -23,6 +25,7 @@ function ScrollToTop() {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
+      <AuthProvider>
       <ScrollToTop />
       <Routes>
         <Route element={<Layout />}>
@@ -30,7 +33,9 @@ createRoot(document.getElementById('root')!).render(
           <Route path="search" element={<Listings />} />
           <Route path="listing/:id" element={<ListingDetail />} />
           <Route path="saved" element={<Saved />} />
-          <Route path="account" element={<Account />} />
+          <Route element={<RequireAuth />}>
+            <Route path="account" element={<Account />} />
+          </Route>
           <Route path="safety" element={<Safety />} />
           <Route path="styleguide" element={<StyleGuide />} />
           <Route path="*" element={<NotFound />} />
@@ -40,17 +45,20 @@ createRoot(document.getElementById('root')!).render(
         <Route path="verify" element={<VerifyOtp />} />
         <Route path="forgot" element={<ForgotPassword />} />
         <Route path="reset" element={<ResetPassword />} />
-        <Route path="owner/onboarding" element={<OwnerOnboarding />} />
-        <Route path="owner/listings/new" element={<PostListing />} />
-        <Route path="owner" element={<OwnerLayout />}>
-          <Route index element={<OwnerDashboard />} />
-          <Route path="listings" element={<OwnerListings />} />
-          <Route path="reviews" element={<OwnerReviews />} />
-          <Route path="enquiries" element={<OwnerEnquiries />} />
-          <Route path="verification" element={<OwnerVerification />} />
-          <Route path="settings" element={<OwnerSettings />} />
+        <Route element={<RequireAuth roles={['OWNER']} />}>
+          <Route path="owner/onboarding" element={<OwnerOnboarding />} />
+          <Route path="owner/listings/new" element={<PostListing />} />
+          <Route path="owner" element={<OwnerLayout />}>
+            <Route index element={<OwnerDashboard />} />
+            <Route path="listings" element={<OwnerListings />} />
+            <Route path="reviews" element={<OwnerReviews />} />
+            <Route path="enquiries" element={<OwnerEnquiries />} />
+            <Route path="verification" element={<OwnerVerification />} />
+            <Route path="settings" element={<OwnerSettings />} />
+          </Route>
         </Route>
       </Routes>
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 )

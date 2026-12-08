@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { Heart, Home, Map, Menu, Search, User, X } from 'lucide-react'
+import { Heart, Home, LogOut, Map, Menu, Search, User, X } from 'lucide-react'
 import { Button, cx } from './ui'
 import { useSaved } from '../lib/saved'
+import { useAuth, useSignOut } from '../lib/auth'
 
 export function Logo({ light }: { light?: boolean }) {
   return (
@@ -25,6 +26,10 @@ const NAV = [
 export function Header() {
   const [open, setOpen] = useState(false)
   const { ids } = useSaved()
+  const { user } = useAuth()
+  const logOut = useSignOut()
+  const accountLink = user?.role === 'OWNER' ? '/owner' : '/account'
+  const signOut = () => { setOpen(false); logOut() }
   return (
     <header className="sticky top-0 z-[1000] border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 lg:h-[72px] lg:px-8">
@@ -41,8 +46,17 @@ export function Header() {
             <Heart size={19} /> <span className="hidden sm:inline">Saved</span>
             {ids.length > 0 && <span className="absolute right-1 top-0.5 grid size-4 place-items-center rounded-full bg-coral-500 text-[10px] font-bold text-white sm:static sm:size-5 sm:text-xs">{ids.length}</span>}
           </Link>
-          <Link to="/login" className="hidden lg:block"><Button variant="ghost">Log in</Button></Link>
-          <Link to="/register?role=owner" className="hidden lg:block"><Button variant="outline">List your place — free</Button></Link>
+          {user ? (
+            <>
+              <Link to={accountLink} className="hidden lg:block"><Button variant="ghost"><User size={18} /> {user.role === 'OWNER' ? 'Owner dashboard' : 'My account'}</Button></Link>
+              <Button variant="outline" className="hidden lg:inline-flex" onClick={signOut}><LogOut size={18} /> Log out</Button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="hidden lg:block"><Button variant="ghost">Log in</Button></Link>
+              <Link to="/register?role=owner" className="hidden lg:block"><Button variant="outline">List your place — free</Button></Link>
+            </>
+          )}
           <button onClick={() => setOpen(true)} className="cursor-pointer rounded-full p-2 hover:bg-sand-200 lg:hidden" aria-label="Menu"><Menu size={22} /></button>
         </div>
       </div>
@@ -50,12 +64,21 @@ export function Header() {
         <div className="fixed inset-0 z-[1500] bg-ink-900/40 lg:hidden" onClick={() => setOpen(false)}>
           <div className="ml-auto flex h-full w-80 max-w-[85%] flex-col bg-white p-5" onClick={(e) => e.stopPropagation()}>
             <div className="mb-6 flex items-center justify-between"><Logo /><button onClick={() => setOpen(false)} className="cursor-pointer p-1" aria-label="Close"><X /></button></div>
-            {[...NAV, { to: '/saved', label: 'Saved places' }, { to: '/account', label: 'My account' }].map((n) => (
+            {[...NAV, { to: '/saved', label: 'Saved places' }, { to: accountLink, label: user?.role === 'OWNER' ? 'Owner dashboard' : 'My account' }].map((n) => (
               <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="rounded-xl px-3 py-3 font-medium hover:bg-sand-200">{n.label}</Link>
             ))}
             <div className="mt-auto space-y-2">
-              <Link to="/login" onClick={() => setOpen(false)}><Button variant="outline" className="w-full">Log in</Button></Link>
-              <Link to="/register?role=owner" onClick={() => setOpen(false)}><Button className="mt-2 w-full">List your place — free</Button></Link>
+              {user ? (
+                <>
+                  <p className="px-3 text-sm text-ink-600">Signed in as <b className="text-ink-900">{user.name}</b></p>
+                  <Button variant="outline" className="w-full" onClick={signOut}><LogOut size={18} /> Log out</Button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" onClick={() => setOpen(false)}><Button variant="outline" className="w-full">Log in</Button></Link>
+                  <Link to="/register?role=owner" onClick={() => setOpen(false)}><Button className="mt-2 w-full">List your place — free</Button></Link>
+                </>
+              )}
             </div>
           </div>
         </div>
