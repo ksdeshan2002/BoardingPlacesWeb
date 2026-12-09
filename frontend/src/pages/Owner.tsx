@@ -4,6 +4,7 @@ import { BadgeCheck, Building2, Clock, Eye, Heart, IdCard, LayoutGrid, LogOut, M
 import { LISTINGS } from '../data/listings'
 import { bedsLeft, lkr, minPrice } from '../lib/utils'
 import { Logo } from '../components/Layout'
+import { initials, useAuth, useSignOut } from '../lib/auth'
 import { Badge, Button, Card, Field, Stars, TextArea, Toggle, VerifiedBadge, cx, type Tone } from '../components/ui'
 
 const NAV = [
@@ -29,6 +30,9 @@ const ENQUIRIES = [
 
 /** Owner area shell: dark sidebar on desktop, scrollable tabs on mobile. */
 export function OwnerLayout() {
+  const { user } = useAuth()
+  const signOut = useSignOut()
+  const name = user?.name ?? 'Owner'
   return (
     <div className="min-h-screen bg-sand lg:flex">
       <aside className="sticky top-0 hidden h-screen w-[264px] shrink-0 flex-col bg-iris-900 p-4 lg:flex">
@@ -43,14 +47,14 @@ export function OwnerLayout() {
           ))}
         </nav>
         <div className="mt-auto flex items-center gap-3 rounded-2xl bg-iris-700 p-3">
-          <span className="grid size-9 place-items-center rounded-full bg-coral-400 text-sm font-bold text-white">KP</span>
-          <div className="flex-1 text-sm"><p className="font-semibold text-white">Mrs. K. Perera</p><p className="text-xs text-mint-50">Verified owner</p></div>
-          <Link to="/login" aria-label="Log out" className="text-iris-300 hover:text-white"><LogOut size={18} /></Link>
+          <span className="grid size-9 place-items-center rounded-full bg-coral-400 text-sm font-bold text-white">{initials(name)}</span>
+          <div className="min-w-0 flex-1 text-sm"><p className="truncate font-semibold text-white">{name}</p><p className="truncate text-xs text-mint-50">{user?.email}</p></div>
+          <button onClick={signOut} aria-label="Log out" className="cursor-pointer text-iris-300 hover:text-white"><LogOut size={18} /></button>
         </div>
       </aside>
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-[900] border-b border-line bg-white lg:hidden">
-          <div className="flex h-14 items-center justify-between px-4"><Logo /><span className="grid size-9 place-items-center rounded-full bg-coral-400 text-sm font-bold text-white">KP</span></div>
+          <div className="flex h-14 items-center justify-between px-4"><Logo /><span className="flex items-center gap-2"><span className="grid size-9 place-items-center rounded-full bg-coral-400 text-sm font-bold text-white">{initials(name)}</span><button onClick={signOut} aria-label="Log out" className="cursor-pointer p-1 text-ink-400 hover:text-ink-900"><LogOut size={18} /></button></span></div>
           <nav className="flex gap-1 overflow-x-auto px-3 pb-2">
             {NAV.map(({ to, label, end }) => (
               <NavLink key={to} to={to} end={end} className={({ isActive }) => cx('shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold', isActive ? 'bg-iris-900 text-white' : 'text-ink-600')}>{label}</NavLink>
@@ -257,4 +261,3 @@ export function OwnerSettings() {
     </>
   )
 }
-

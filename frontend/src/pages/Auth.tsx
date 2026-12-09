@@ -3,6 +3,10 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Building2, Eye, EyeOff, GraduationCap, Lock, Mail, MailCheck, Phone, ShieldCheck, User } from 'lucide-react'
 import { Logo } from '../components/Layout'
 import { Button, Checkbox, Field, cx } from '../components/ui'
+import { homeFor, mockUser, useAuth } from '../lib/auth'
+
+/** Only allow redirects to pages on this site (blocks ?next=https://evil.com). */
+const safeNext = (next: string | null) => (next && next.startsWith('/') && !next.startsWith('//') ? next : null)
 
 function GoogleIcon() {
   return (
@@ -70,14 +74,23 @@ function PasswordField({ label = 'Password', value, onChange, showMeter }: { lab
 
 export function Login() {
   const nav = useNavigate()
+  const [params] = useSearchParams()
+  const { login, beginLogin } = useAuth()
   const [pw, setPw] = useState('')
   const [remember, setRemember] = useState(true)
   return (
     <AuthShell title="Welcome back" sub={<>New to BodimHub? <Link to="/register" className="font-semibold text-iris-600 hover:underline">Create an account</Link></>}>
       <GoogleButton />
       <Divider />
-      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); nav('/verify?to=/account&mode=2fa') }}>
-        <Field label="Email or phone number" icon={Mail} placeholder="you@example.com" autoComplete="username" required />
+      <form className="space-y-4" onSubmit={(e) => {
+        e.preventDefault()
+        const user = mockUser(String(new FormData(e.currentTarget).get('email') ?? ''))
+        const to = safeNext(params.get('next')) ?? homeFor(user.role)
+        // Owners confirm new devices with a one-time code; students go straight in.
+        if (user.role === 'OWNER') { beginLogin(user); nav(`/verify?mode=2fa&to=${encodeURIComponent(to)}`) }
+        else { login(user); nav(to, { replace: true }) }
+      }}>
+        <Field label="Email or phone number" name="email" icon={Mail} placeholder="you@example.com" autoComplete="username" required />
         <PasswordField value={pw} onChange={setPw} />
         <div className="flex items-center justify-between">
           <Checkbox checked={remember} onChange={() => setRemember(!remember)} label="Keep me signed in" />
@@ -93,6 +106,7 @@ export function Login() {
 export function Register() {
   const [params, setParams] = useSearchParams()
   const nav = useNavigate()
+  const { beginLogin } = useAuth()
   const role = params.get('role') as 'student' | 'owner' | null
   const [pw, setPw] = useState('')
   const [agree, setAgree] = useState(false)
@@ -123,10 +137,15 @@ export function Register() {
       aside={owner ? <><p className="text-4xl font-bold leading-tight">List your place free and reach students at 18 universities.</p><p className="mt-4 text-iris-300">Verified owners get a mint shield on every listing — students trust them 3× more.</p></> : undefined}
     >
       {!owner && <><GoogleButton label="Sign up with Google" /><Divider /></>}
-      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); nav(`/verify?to=${owner ? '/owner/onboarding' : '/'}`) }}>
-        <Field label="Full name" icon={User} placeholder={owner ? 'As shown on your NIC' : 'Your name'} autoComplete="name" required />
+      <form className="space-y-4" onSubmit={(e) => {
+        e.preventDefault()
+        const f = new FormData(e.currentTarget)
+        beginLogin(mockUser(String(f.get('email') ?? ''), String(f.get('name') ?? ''), owner ? 'OWNER' : 'STUDENT'))
+        nav(`/verify?to=${owner ? '/owner/onboarding' : '/'}`)
+      }}>
+        <Field label="Full name" name="name" icon={User} placeholder={owner ? 'As shown on your NIC' : 'Your name'} autoComplete="name" required />
         {owner && <Field label="Mobile number" icon={Phone} type="tel" placeholder="07X XXX XXXX" help="We send a one-time code to confirm it" autoComplete="tel" required />}
-        <Field label="Email address" icon={Mail} type="email" placeholder="you@example.com" autoComplete="email" required />
+        <Field label="Email address" name="email" icon={Mail} type="email" placeholder="you@example.com" autoComplete="email" required />
         <PasswordField value={pw} onChange={setPw} showMeter />
         <Checkbox checked={agree} onChange={() => setAgree(!agree)} label={<span className="text-ink-600">I agree to the <a className="font-semibold text-iris-600">Terms</a> and <a className="font-semibold text-iris-600">Privacy policy</a></span>} />
         <Button size="lg" className="w-full" disabled={!agree}>{owner ? 'Continue' : 'Create account'}</Button>
@@ -138,6 +157,7 @@ export function Register() {
 export function VerifyOtp() {
   const [params] = useSearchParams()
   const nav = useNavigate()
+  const { finishLogin } = useAuth()
   const [code, setCode] = useState(['', '', '', '', '', ''])
   const [timer, setTimer] = useState(30)
   const refs = useRef<(HTMLInputElement | null)[]>([])
@@ -151,7 +171,13 @@ export function VerifyOtp() {
   const twoFa = params.get('mode') === '2fa'
   return (
     <AuthShell title={twoFa ? 'Confirm it’s you' : 'Verify your number'} sub={<>We sent a 6-digit code to <b className="text-ink-900">077 ••• •• 42</b>{twoFa ? ' because this is a new device.' : '.'}</>}>
-      <form onSubmit={(e) => { e.preventDefault(); nav(params.get('to') || '/') }}>
+      <form onSubmit={(e) => {
+        e.preventDefault()
+        // MOCK: any 6 digits are accepted. The backend will check the code.
+        const user = finishLogin()
+        if (!user) return nav('/login', { replace: true }) // opened /verify directly
+        nav(safeNext(params.get('to')) ?? homeFor(user.role), { replace: true })
+      }}>
         <div className="flex justify-between gap-2">
           {code.map((c, i) => (
             <input key={i} ref={(el) => { refs.current[i] = el }} value={c} inputMode="numeric" autoComplete="one-time-code" maxLength={6} aria-label={`Digit ${i + 1}`}
