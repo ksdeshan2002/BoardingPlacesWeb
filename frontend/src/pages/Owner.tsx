@@ -208,7 +208,7 @@ export function OwnerVerification() {
       <Card>
         <div className="flex items-center gap-4"><span className="grid size-14 place-items-center rounded-2xl bg-mint-50 text-mint-600"><BadgeCheck size={30} /></span><div><p className="text-lg font-bold">Identity verified</p><p className="text-sm text-ink-600">Approved on 12 Nov 2026 · NIC ending ••••5678</p></div></div>
         <ul className="mt-6 divide-y divide-line text-sm">
-          {['NIC front side', 'NIC back side', 'Selfie with NIC', 'Mobile number'].map((d) => <li key={d} className="flex items-center justify-between py-3"><span>{d}</span><VerifiedBadge label="Approved" /></li>)}
+          {['NIC front side', 'NIC back side', 'Recent photo', 'Mobile number'].map((d) => <li key={d} className="flex items-center justify-between py-3"><span>{d}</span><VerifiedBadge label="Approved" /></li>)}
         </ul>
         <p className="mt-4 text-xs text-ink-400">Documents are encrypted and deleted 90 days after approval. Need to update your NIC? Contact support.</p>
       </Card>

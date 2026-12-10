@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ArrowRight, GraduationCap, Map, MessageCircle, ShieldCheck } from 'lucide-react'
 import SearchBar, { toQuery } from '../components/SearchBar'
 import ListingCard from '../components/ListingCard'
@@ -6,11 +6,13 @@ import { UNIVERSITIES } from '../data/universities'
 import { LISTINGS } from '../data/listings'
 import { distanceKm } from '../lib/utils'
 import { Button, IconTile } from '../components/ui'
+import { modalState } from '../lib/authRoutes'
 
 const UNI_COLORS = ['bg-iris-600', 'bg-coral-500', 'bg-mint-600', 'bg-iris-900', 'bg-girls', 'bg-boys']
 const q = (uni: string, km = 2) => `/search?${toQuery({ uni, km, min: '', max: '' })}`
 
 export default function Home() {
+  const location = useLocation()
   const uom = UNIVERSITIES[1]
   const fresh = LISTINGS.map((l) => ({ ...l, distance: distanceKm(uom, l) })).filter((l) => l.distance < 3).sort((a, b) => b.rating - a.rating).slice(0, 4)
 
@@ -38,7 +40,7 @@ export default function Home() {
             <img src="/img/hero.jpg" alt="Students walking near campus" className="absolute left-16 right-0 top-0 h-[500px] w-[400px] rounded-[32px] object-cover" />
             <div className="absolute left-0 top-20 flex items-center gap-3 rounded-[18px] bg-white px-4 py-3 shadow-float">
               <IconTile icon={ShieldCheck} tone="mint" size="sm" />
-              <div><p className="text-[15px] font-semibold">Owner ID verified</p><p className="text-xs text-ink-400">NIC + selfie checked</p></div>
+              <div><p className="text-[15px] font-semibold">Owner ID verified</p><p className="text-xs text-ink-400">NIC + photo checked</p></div>
             </div>
             <div className="absolute -right-4 top-80 flex items-center gap-3 rounded-[18px] bg-white p-2.5 pr-4 shadow-float">
               <img src="/img/room1.jpg" alt="" className="size-12 rounded-xl object-cover" />
@@ -90,7 +92,7 @@ export default function Home() {
         <p className="mt-1 text-ink-600">Details that matter when your daughter or son moves away from home.</p>
         <div className="mt-6 grid gap-4 md:grid-cols-3 lg:gap-6">
           {[
-            { icon: ShieldCheck, tone: 'mint' as const, t: 'Verified owners', d: 'Every owner uploads their NIC and a selfie before a listing goes live.' },
+            { icon: ShieldCheck, tone: 'mint' as const, t: 'Verified owners', d: 'Every owner uploads their NIC and a recent photo before a listing goes live.' },
             { icon: Map, tone: 'iris' as const, t: 'See the real distance', d: 'Map pins, walking time and a radius around your campus — no surprises.' },
             { icon: MessageCircle, tone: 'coral' as const, t: 'Reviews by students', d: 'Scores for safety, cleanliness, owner and value — from people who stayed.' },
           ].map(({ icon, tone, t, d }) => (
@@ -111,7 +113,7 @@ export default function Home() {
             <h2 className="mt-2 text-3xl text-white sm:text-4xl">Have a room or annex near a campus?</h2>
             <p className="mt-2 max-w-xl text-iris-300">List it free. Verify your ID once, add room types and photos, and students contact you directly.</p>
           </div>
-          <Link to="/register?role=owner"><Button variant="white" size="lg">List your place — free</Button></Link>
+          <Link to="/register?role=owner" state={modalState(location)}><Button variant="white" size="lg">List your place — free</Button></Link>
         </div>
       </section>
     </>

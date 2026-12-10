@@ -4,6 +4,7 @@ import { Heart, Home, LogOut, Map, Menu, Search, User, X } from 'lucide-react'
 import { Button, cx } from './ui'
 import { useSaved } from '../lib/saved'
 import { useAuth, useSignOut } from '../lib/auth'
+import { modalState } from '../lib/authRoutes'
 
 export function Logo({ light }: { light?: boolean }) {
   return (
@@ -27,6 +28,8 @@ export function Header() {
   const [open, setOpen] = useState(false)
   const { ids } = useSaved()
   const { user } = useAuth()
+  const location = useLocation()
+  const popup = modalState(location) // auth links open as a popup over this page
   const logOut = useSignOut()
   const accountLink = user?.role === 'OWNER' ? '/owner' : '/account'
   const signOut = () => { setOpen(false); logOut() }
@@ -53,8 +56,8 @@ export function Header() {
             </>
           ) : (
             <>
-              <Link to="/login" className="hidden lg:block"><Button variant="ghost">Log in</Button></Link>
-              <Link to="/register?role=owner" className="hidden lg:block"><Button variant="outline">List your place — free</Button></Link>
+              <Link to="/login" state={popup} className="hidden lg:block"><Button variant="ghost">Log in</Button></Link>
+              <Link to="/register?role=owner" state={popup} className="hidden lg:block"><Button variant="outline">List your place — free</Button></Link>
             </>
           )}
           <button onClick={() => setOpen(true)} className="cursor-pointer rounded-full p-2 hover:bg-sand-200 lg:hidden" aria-label="Menu"><Menu size={22} /></button>
@@ -75,8 +78,8 @@ export function Header() {
                 </>
               ) : (
                 <>
-                  <Link to="/login" onClick={() => setOpen(false)}><Button variant="outline" className="w-full">Log in</Button></Link>
-                  <Link to="/register?role=owner" onClick={() => setOpen(false)}><Button className="mt-2 w-full">List your place — free</Button></Link>
+                  <Link to="/login" state={popup} onClick={() => setOpen(false)}><Button variant="outline" className="w-full">Log in</Button></Link>
+                  <Link to="/register?role=owner" state={popup} onClick={() => setOpen(false)}><Button className="mt-2 w-full">List your place — free</Button></Link>
                 </>
               )}
             </div>
@@ -88,17 +91,19 @@ export function Header() {
 }
 
 function BottomNav() {
-  const { pathname, search } = useLocation()
+  const location = useLocation()
+  const { pathname, search } = location
+  const { user } = useAuth()
   const tabs = [
     { to: '/search', icon: Search, label: 'Explore', on: pathname === '/' || (pathname === '/search' && !search.includes('map=1')) },
     { to: '/search?uni=uom&km=2&map=1', icon: Map, label: 'Map', on: search.includes('map=1') },
     { to: '/saved', icon: Heart, label: 'Saved', on: pathname === '/saved' },
-    { to: '/account', icon: User, label: 'Account', on: pathname === '/account' || pathname === '/login' },
+    { to: user ? '/account' : '/login', icon: User, label: 'Account', on: pathname === '/account' },
   ]
   return (
     <nav className="fixed inset-x-0 bottom-0 z-[1000] flex justify-around border-t border-line bg-white pb-[max(env(safe-area-inset-bottom),10px)] pt-2 lg:hidden">
       {tabs.map(({ to, icon: Icon, label, on }) => (
-        <Link key={label} to={to} className={cx('flex w-20 flex-col items-center gap-1 text-[11px] font-semibold', on ? 'text-iris-600' : 'text-ink-400')}>
+        <Link key={label} to={to} state={to === '/login' ? modalState(location) : undefined} className={cx('flex w-20 flex-col items-center gap-1 text-[11px] font-semibold', on ? 'text-iris-600' : 'text-ink-400')}>
           <Icon size={22} /> {label}
         </Link>
       ))}
@@ -107,6 +112,7 @@ function BottomNav() {
 }
 
 export function Footer() {
+  const location = useLocation()
   return (
     <footer className="mt-20 bg-sand-200 pb-24 lg:pb-0">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
@@ -122,7 +128,7 @@ export function Footer() {
         </div>
         <div className="space-y-2 text-sm text-ink-600">
           <p className="font-semibold text-ink-900">Owners</p>
-          <Link to="/register?role=owner" className="block hover:text-iris-600">List your place free</Link>
+          <Link to="/register?role=owner" state={modalState(location)} className="block hover:text-iris-600">List your place free</Link>
           <Link to="/owner" className="block hover:text-iris-600">Owner dashboard</Link>
           <Link to="/styleguide" className="block hover:text-iris-600">Design system</Link>
         </div>
