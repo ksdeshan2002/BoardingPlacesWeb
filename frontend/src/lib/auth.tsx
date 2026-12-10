@@ -1,5 +1,6 @@
 import { createContext, startTransition, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { clearDrafts } from './draft'
 
 /**
  * Login state for the whole app.
@@ -17,6 +18,8 @@ export interface AuthUser {
   name: string
   email: string
   role: Role
+  /** Verified mobile number in E.164 (+947XXXXXXXX), set at sign-up. */
+  phone?: string
 }
 
 interface AuthContextValue {
@@ -73,6 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     write(USER_KEY, null)
     write(PENDING_KEY, null)
+    clearDrafts('') // don't leave form data behind on a shared device
     setUser(null)
   }, [])
 

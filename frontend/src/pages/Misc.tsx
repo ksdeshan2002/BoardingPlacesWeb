@@ -8,7 +8,7 @@ export function Safety() {
   const tips = [
     { icon: Eye, t: 'Always visit first', d: 'See the room, bathroom and street at night before you agree to anything.' },
     { icon: Wallet, t: 'Never pay online before visiting', d: 'Pay key money only after a visit and get a written receipt.' },
-    { icon: ShieldCheck, t: 'Prefer verified owners', d: 'The mint shield means we checked the owner’s NIC and selfie.' },
+    { icon: ShieldCheck, t: 'Prefer verified owners', d: 'The mint shield means we checked the owner’s NIC and photo.' },
     { icon: Users, t: 'Bring a parent or friend', d: 'Visit together and share the listing link before you go.' },
     { icon: MapPinned, t: 'Check the walk to campus', d: 'Walk the route once — lighting and traffic matter more than distance.' },
     { icon: Ban, t: 'Report anything wrong', d: 'Use “Report this listing” on any page. Reports are anonymous.' },

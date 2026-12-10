@@ -1,30 +1,46 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { Check, ImagePlus, Star, Trash2, Upload, type LucideIcon } from 'lucide-react'
+import { Check, ImagePlus, Loader2, Star, Trash2, Upload, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Logo } from './Layout'
 import { cx } from './ui'
 
-/** Single image upload box with preview (used for NIC / selfie). */
-export function UploadBox({ label, hint, icon: Icon = Upload, file, onFile }: { label: string; hint: string; icon?: LucideIcon; file?: string; onFile: (url: string) => void }) {
+/**
+ * Single image upload box with preview (used for NIC front/back and the owner photo).
+ * Hands the raw File to `onFile`; the caller validates it (lib/imageGuard) and
+ * passes back the preview URL as `file`.
+ */
+export function UploadBox({ label, hint, icon: Icon = Upload, file, onFile, busy, error, disabled, accept = 'image/jpeg,image/png,image/webp' }: {
+  label: string; hint: string; icon?: LucideIcon; file?: string; onFile: (file: File) => void; busy?: boolean; error?: string; disabled?: boolean; accept?: string
+}) {
   const ref = useRef<HTMLInputElement>(null)
   return (
-    <button type="button" onClick={() => ref.current?.click()}
-      className={cx('group relative flex aspect-[16/10] w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl border-2 border-dashed p-4 text-center transition', file ? 'border-mint-600 bg-mint-50' : 'border-line bg-white hover:border-iris-300 hover:bg-iris-50')}>
-      <input ref={ref} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && onFile(URL.createObjectURL(e.target.files[0]))} />
-      {file ? (
-        <>
-          <img src={file} alt="" className="absolute inset-0 size-full object-cover" />
-          <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-mint-600 px-2.5 py-1 text-xs font-semibold text-white"><Check size={13} /> Uploaded</span>
-          <span className="absolute bottom-3 rounded-full bg-white px-3 py-1.5 text-xs font-semibold opacity-0 transition group-hover:opacity-100">Replace</span>
-        </>
-      ) : (
-        <>
-          <span className="grid size-12 place-items-center rounded-2xl bg-iris-50 text-iris-600"><Icon size={24} /></span>
-          <b className="text-[15px]">{label}</b>
-          <span className="text-xs text-ink-400">{hint}</span>
-        </>
-      )}
-    </button>
+    <div>
+      <button type="button" onClick={() => ref.current?.click()} disabled={busy || disabled} aria-label={file ? `Replace ${label}` : `Upload ${label}`}
+        className={cx('group relative flex aspect-[16/10] w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl border-2 border-dashed p-4 text-center transition disabled:cursor-not-allowed',
+          error ? 'border-danger bg-red-50' : file ? 'border-mint-600 bg-mint-50' : 'border-line bg-white hover:border-iris-300 hover:bg-iris-50')}>
+        <input ref={ref} type="file" accept={accept} className="hidden"
+          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f) }} />
+        {file ? (
+          <>
+            <img src={file} alt="" className="absolute inset-0 size-full object-cover" />
+            <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-mint-600 px-2.5 py-1 text-xs font-semibold text-white"><Check size={13} /> Added</span>
+            <span className="absolute bottom-3 rounded-full bg-white px-3 py-1.5 text-xs font-semibold opacity-0 transition group-hover:opacity-100">Replace</span>
+          </>
+        ) : (
+          <>
+            <span className="grid size-12 place-items-center rounded-2xl bg-iris-50 text-iris-600"><Icon size={24} /></span>
+            <b className="text-[15px]">{label}</b>
+            <span className="text-xs text-ink-400">{hint}</span>
+          </>
+        )}
+        {busy && (
+          <span className="absolute inset-0 grid place-items-center bg-white/80 text-sm font-semibold text-iris-700">
+            <span className="flex items-center gap-2"><Loader2 size={18} className="animate-spin" /> Checking photo…</span>
+          </span>
+        )}
+      </button>
+      {error && <p role="alert" className="mt-1.5 text-xs font-medium text-danger">{error}</p>}
+    </div>
   )
 }
 

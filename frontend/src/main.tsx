@@ -15,19 +15,23 @@ import { Account, Saved } from './pages/Student'
 import { NotFound, Safety, StyleGuide } from './pages/Misc'
 import { AuthProvider } from './lib/auth'
 import RequireAuth from './components/RequireAuth'
+import { backgroundOf, isAuthPath } from './lib/authRoutes'
 
-function ScrollToTop() {
-  const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
-  return null
-}
+/**
+ * Auth pages (/login, /register, /verify, /forgot, /reset) open as a popup.
+ * The normal routes render the page behind it (`background` from history
+ * state, or the home page when the URL was opened directly).
+ */
+function AppRoutes() {
+  const location = useLocation()
+  const authOpen = isAuthPath(location.pathname)
+  const page = authOpen ? (backgroundOf(location) ?? '/') : location
+  const pagePath = typeof page === 'string' ? page : page.pathname
+  useEffect(() => { window.scrollTo(0, 0) }, [pagePath]) // opening the popup must not scroll the page behind
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-      <ScrollToTop />
-      <Routes>
+  return (
+    <>
+      <Routes location={page}>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="search" element={<Listings />} />
@@ -40,11 +44,6 @@ createRoot(document.getElementById('root')!).render(
           <Route path="styleguide" element={<StyleGuide />} />
           <Route path="*" element={<NotFound />} />
         </Route>
-        <Route path="login" element={<Login />} />
-        <Route path="register" element={<Register />} />
-        <Route path="verify" element={<VerifyOtp />} />
-        <Route path="forgot" element={<ForgotPassword />} />
-        <Route path="reset" element={<ResetPassword />} />
         <Route element={<RequireAuth roles={['OWNER']} />}>
           <Route path="owner/onboarding" element={<OwnerOnboarding />} />
           <Route path="owner/listings/new" element={<PostListing />} />
@@ -58,6 +57,24 @@ createRoot(document.getElementById('root')!).render(
           </Route>
         </Route>
       </Routes>
+      {authOpen && (
+        <Routes>
+          <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
+          <Route path="verify" element={<VerifyOtp />} />
+          <Route path="forgot" element={<ForgotPassword />} />
+          <Route path="reset" element={<ResetPassword />} />
+        </Routes>
+      )}
+    </>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
