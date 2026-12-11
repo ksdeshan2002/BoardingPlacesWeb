@@ -29,26 +29,13 @@ export default function Home() {
               Find a boarding place that <span className="text-iris-600">feels like home.</span>
             </h1>
             <p className="mt-5 max-w-lg text-ink-600 sm:text-lg">Rooms, annexes and hostels near your campus — from ID-verified owners, with honest reviews from students who lived there.</p>
-            <div className="mt-7 flex gap-8">
-              {[['2,400+', 'places listed'], ['18', 'universities'], ['4.6★', 'avg. student rating']].map(([a, b]) => (
-                <div key={b}><p className="text-2xl font-bold sm:text-3xl">{a}</p><p className="text-[13px] text-ink-400">{b}</p></div>
-              ))}
-            </div>
           </div>
-          <div className="relative mx-auto hidden h-[520px] w-full max-w-[520px] lg:block">
-            <div className="absolute inset-x-6 top-6 bottom-0 rounded-full bg-iris-100" />
-            <img src="/img/hero.jpg" alt="Students walking near campus" className="absolute left-16 right-0 top-0 h-[500px] w-[400px] rounded-[32px] object-cover" />
-            <div className="absolute left-0 top-20 flex items-center gap-3 rounded-[18px] bg-white px-4 py-3 shadow-float">
-              <IconTile icon={ShieldCheck} tone="mint" size="sm" />
-              <div><p className="text-[15px] font-semibold">Owner ID verified</p><p className="text-xs text-ink-400">NIC + photo checked</p></div>
-            </div>
-            <div className="absolute -right-4 top-80 flex items-center gap-3 rounded-[18px] bg-white p-2.5 pr-4 shadow-float">
-              <img src="/img/room1.jpg" alt="" className="size-12 rounded-xl object-cover" />
-              <div><p className="text-[15px] font-semibold">Lotus Girls Hostel</p><p className="text-xs text-ink-600">★ 4.8 · 6 min walk to UoM</p></div>
-            </div>
+          <div className="relative mx-auto hidden w-full max-w-[400px] lg:block">
+            <div aria-hidden className="absolute inset-0 translate-x-4 translate-y-4 rounded-[32px] bg-iris-100" />
+            <img src="/img/hero.jpg" alt="Students walking near campus" className="relative aspect-[4/5] w-full rounded-[32px] object-cover" />
           </div>
         </div>
-        <div className="relative z-10 mt-8 lg:-mt-24 lg:max-w-[1000px]"><SearchBar /></div>
+        <div className="mt-10 lg:max-w-[1000px]"><SearchBar /></div>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <span className="text-[13px] text-ink-400">Popular:</span>
           {UNIVERSITIES.map((u) => (
