@@ -53,3 +53,44 @@
 .leaflet-popup-content { margin: 0; }
 .leaflet-popup-content-wrapper { padding: 0; overflow: hidden; border-radius: 20px; }
 .leaflet-container { font-family: inherit; }
+
+/* ---------- Landing hero art (design handoff v2.1) ----------
+   Three photos blended into one background. Desktop: library → students → room.
+   Mobile: room with the students on the right. Clipped here (not on the hero card)
+   so the University dropdown can open below the docked search bar. */
+.hero-art { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: #2a2438; }
+.hero-art > div { position: absolute; top: 0; bottom: 0; background-size: cover; background-repeat: no-repeat; }
+.hero-art .tint { left: 0; right: 0; background: rgb(29 23 87 / 0.28); mix-blend-mode: multiply; }
+.hero-art .shade { left: 0; right: 0; }
+
+/* Mobile (< lg) */
+.hero-art .m-room { left: 0; width: 100%; bottom: 22%; background-image: url(/img/hero-room.webp); background-position: 22% 55%; }
+.hero-art .m-students {
+  right: -6%; width: 62%; bottom: 32%; background-image: url(/img/hero-students.webp); background-position: 62% 22%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%), linear-gradient(180deg, #000 62%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 38%), linear-gradient(180deg, #000 62%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.hero-art .shade { background: linear-gradient(180deg, rgb(27 24 48 / 0.1) 0%, rgb(27 24 48 / 0.2) 30%, rgb(27 24 48 / 0.75) 58%, rgb(27 24 48 / 0.92) 100%); }
+.hero-art .l-library, .hero-art .l-students, .hero-art .l-room { display: none; }
+
+/* Desktop (≥ lg, 1024px) — hidden layers above never download their image */
+@media (width >= 64rem) {
+  .hero-art .m-room, .hero-art .m-students { display: none; }
+  .hero-art .l-library { display: block; left: 0; width: 62%; background-image: url(/img/hero-library.webp); background-position: 50% 55%; }
+  .hero-art .l-students {
+    display: block; left: 44%; width: 36%; background-image: url(/img/hero-students.webp); background-position: 55% 30%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 72%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 72%, transparent 100%);
+  }
+  .hero-art .l-room {
+    display: block; right: 0; width: 34%; background-image: url(/img/hero-room.webp); background-position: 40% 50%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+  }
+  .hero-art .shade {
+    background:
+      linear-gradient(90deg, rgb(27 24 48 / 0.82) 0%, rgb(27 24 48 / 0.55) 38%, rgb(27 24 48 / 0) 62%),
+      linear-gradient(180deg, rgb(27 24 48 / 0.25) 0%, rgb(27 24 48 / 0) 30%, rgb(27 24 48 / 0.15) 55%, rgb(27 24 48 / 0.8) 85%, rgb(27 24 48 / 0.9) 100%);
+  }
+}
