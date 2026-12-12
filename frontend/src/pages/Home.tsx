@@ -1,4 +1,5 @@
 import { useState, type SyntheticEvent } from 'react'
+import { preload } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, ChevronDown, Home as HomeIcon, Map, MapPin, MessageCircle, Search, ShieldCheck } from 'lucide-react'
 import { UniversityPicker, toQuery } from '../components/SearchBar'
@@ -63,37 +64,52 @@ function HeroSearch() {
 
 export default function Home() {
   const location = useLocation()
+  // The library photo sits behind the headline on desktop: fetch it first. Phones don't use it.
+  if (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches) {
+    preload('/img/hero-library.webp', { as: 'image', fetchPriority: 'high' })
+  }
   const uom = UNIVERSITIES[1]
   const fresh = LISTINGS.map((l) => ({ ...l, distance: distanceKm(uom, l) })).filter((l) => l.distance < 3).sort((a, b) => b.rating - a.rating).slice(0, 4)
 
   return (
     <>
-      {/* Hero — one message, one search, nothing floating on top */}
-      <section className="relative isolate overflow-hidden border-b border-line">
-        <img src="/img/room1.jpg" alt="" aria-hidden className="absolute inset-0 -z-20 size-full object-cover object-[75%_center]" fetchPriority="high" />
-        {/* Readability scrim: solid on phones, sand-to-clear from the left on desktop */}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-sand/90 lg:bg-transparent lg:bg-linear-to-r lg:from-sand lg:from-35% lg:via-sand/85 lg:via-55% lg:to-sand/0" />
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:py-20 lg:px-8 lg:py-28">
-          <div className="max-w-2xl">
-            <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-              Find safe, affordable boarding places <span className="text-iris-600">near your university</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-pretty text-ink-600 sm:text-lg">Verified student rooms, annexes, and boarding places across Sri Lanka.</p>
+      {/* Hero (design handoff v2.1): blended photo, white headline, the same search docked at the bottom */}
+      <section className="relative mx-auto max-w-[1440px] lg:px-4 lg:pt-4">
+        <div className="relative h-[460px] rounded-b-[28px] lg:h-[600px] lg:rounded-[28px]">
+          {/* Photo art is clipped on its own layer, so the University dropdown can still open below the card */}
+          <div className="hero-art" aria-hidden="true">
+            <div className="l-library" /><div className="l-students" /><div className="l-room" />
+            <div className="m-room" /><div className="m-students" />
+            <div className="tint" /><div className="shade" />
           </div>
-          <div className="mt-8 max-w-4xl sm:mt-10"><HeroSearch /></div>
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="text-[13px] font-medium text-ink-600">Popular:</span>
-            {POPULAR.map((id) => {
-              const u = uniById(id)!
-              return (
-                <Link key={id} to={q(id)} className="rounded-full border border-line bg-white/80 px-3 py-1.5 text-[13px] font-medium text-ink-900 backdrop-blur hover:border-iris-300 hover:text-iris-700">
-                  {id === 'uom' ? u.name : u.name.replace('University of ', '')}
-                </Link>
-              )
-            })}
+          <div className="absolute inset-x-5 bottom-[100px] [text-shadow:0_2px_24px_rgb(27_24_48/0.35)] lg:inset-x-auto lg:bottom-[178px] lg:left-14 lg:max-w-[760px]">
+            <h1 className="text-[36px] font-extrabold leading-[1.04] tracking-[-0.035em] text-white lg:text-[68px] lg:leading-[1.02] lg:tracking-[-0.04em]">
+              Find a boarding place that <span className="text-[#c9c4ff]">feels like home.</span>
+            </h1>
+            <p className="mt-2.5 text-[15px] text-white/80 lg:mt-4 lg:text-lg">
+              <span className="lg:hidden">Near your university or institute.</span>
+              <span className="hidden lg:inline">Rooms, annexes and hostels near your university or institute.</span>
+            </p>
           </div>
         </div>
+        {/* Phones/tablets: search card below the photo, pulled up over its dark bottom edge. Desktop: docked inside the photo. */}
+        <div className="relative z-10 mx-3.5 -mt-[84px] lg:absolute lg:inset-x-10 lg:bottom-6 lg:mx-0 lg:mt-0">
+          <HeroSearch />
+        </div>
       </section>
+
+      {/* Popular campus shortcuts — same chips and links as before, now under the photo */}
+      <div className="mx-auto mt-4 flex max-w-[1440px] flex-wrap items-center gap-2 px-3.5 lg:mt-[18px] lg:px-6">
+        <span className="text-[13px] font-medium text-ink-600">Popular:</span>
+        {POPULAR.map((id) => {
+          const u = uniById(id)!
+          return (
+            <Link key={id} to={q(id)} className="rounded-full border border-line bg-white px-3 py-1.5 text-[13px] font-medium text-ink-900 hover:border-iris-300 hover:text-iris-700">
+              {id === 'uom' ? u.name : u.name.replace('University of ', '')}
+            </Link>
+          )
+        })}
+      </div>
 
       {/* Fresh listings */}
       <section className="mx-auto max-w-7xl px-4 pt-14 lg:px-8">
