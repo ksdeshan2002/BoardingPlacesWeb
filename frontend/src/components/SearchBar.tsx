@@ -27,13 +27,13 @@ function Segment({ icon: Icon, label, children, className }: { icon: LucideIcon;
 }
 const bare = 'w-full bg-transparent text-[15px] font-semibold text-ink-900 outline-none placeholder:font-medium placeholder:text-ink-400'
 
-function UniversityPicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+export function UniversityPicker({ value, onChange, placeholder = 'Select your campus', id }: { value: string; onChange: (id: string) => void; placeholder?: string; id?: string }) {
   const [text, setText] = useState(UNIVERSITIES.find((u) => u.id === value)?.name ?? '')
   const [open, setOpen] = useState(false)
   const matches = UNIVERSITIES.filter((u) => (u.name + u.short + u.city).toLowerCase().includes(text.toLowerCase()))
   return (
     <>
-      <input className={bare} placeholder="Select your campus" value={text} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)} onChange={(e) => { setText(e.target.value); setOpen(true) }} />
+      <input id={id} className={bare} placeholder={placeholder} autoComplete="off" value={text} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)} onChange={(e) => { setText(e.target.value); setOpen(true) }} />
       {open && (
         <ul className="absolute left-0 right-0 top-full z-30 mt-2 max-h-72 overflow-auto rounded-2xl bg-white p-1.5 shadow-float ring-1 ring-line">
           {matches.length === 0 && <li className="px-3 py-2 text-sm text-ink-400">No university found</li>}

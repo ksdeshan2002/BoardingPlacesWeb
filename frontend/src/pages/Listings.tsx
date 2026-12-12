@@ -3,12 +3,13 @@ import { useSearchParams } from 'react-router-dom'
 import { ChevronDown, LayoutGrid, List, Map as MapIcon, SearchX, SlidersHorizontal, X } from 'lucide-react'
 import { LISTINGS } from '../data/listings'
 import { UNIVERSITIES, uniById } from '../data/universities'
-import { distanceKm, minPrice } from '../lib/utils'
+import { TYPE_LABEL, distanceKm, minPrice } from '../lib/utils'
 import SearchBar from '../components/SearchBar'
 import FilterPanel, { EMPTY_FILTERS, activeFilters, type Filters } from '../components/FilterPanel'
 import ListingCard from '../components/ListingCard'
 import MapView from '../components/MapView'
 import { Button, EmptyState, RemovableChip, cx } from '../components/ui'
+import type { PropertyType } from '../types'
 
 const SORTS = { recommended: 'Best match', priceAsc: 'Price: low to high', priceDesc: 'Price: high to low', distance: 'Closest to campus', rating: 'Top rated', newest: 'Newest' }
 type Sort = keyof typeof SORTS
@@ -24,7 +25,8 @@ export default function Listings() {
   const showMap = params.get('map') === '1'
   const setShowMap = (on: boolean) => { const p = new URLSearchParams(params); if (on) p.set('map', '1'); else p.delete('map'); setParams(p) }
 
-  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS)
+  const typeParam = params.get('type') as PropertyType | null
+  const [filters, setFilters] = useState<Filters>(() => ({ ...EMPTY_FILTERS, types: typeParam && typeParam in TYPE_LABEL ? [typeParam] : [] }))
   const [sort, setSort] = useState<Sort>('recommended')
   const [view, setView] = useState<'grid' | 'list'>('grid')
   const [page, setPage] = useState(1)
